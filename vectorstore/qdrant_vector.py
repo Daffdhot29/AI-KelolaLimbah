@@ -19,8 +19,9 @@ from dotenv import load_dotenv
 import uuid
 from moviepy.video.io.VideoFileClip import VideoFileClip
 
-load_dotenv()
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+load_dotenv(os.path.join(base_dir, ".env"))
+HF_TOKEN = os.environ["HF_TOKEN"]
 file_path = os.path.join(base_dir, "data")
 file_paths = [
     os.path.join(file_path, name)
@@ -46,12 +47,12 @@ document_metadata = {
 }
 company_name = None
 video_frame_interval = 10  
-image_dir = os.path.join(base_dir, "output_images")
 
 DetectorFactory.seed = 0
 
 
 pipeline_options = PdfPipelineOptions(
+    do_ocr=False,
     generate_picture_images=True,
     do_table_structure=True,
     do_code_enrichment=True,
@@ -61,9 +62,21 @@ pipeline_options = PdfPipelineOptions(
 converter = DocumentConverter(
     format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)}
 )
-text_model = None
-image_model = None
-client = None
+device = "cuda" if torch.cuda.is_available() else "cpu"
+text_model = SentenceTransformer(
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    device=device,
+    token=HF_TOKEN,
+)
+image_model = SentenceTransformer("clip-ViT-B-32", device=device, token=HF_TOKEN)
+VECTOR_SIZE_TEXT = text_model.get_embedding_dimension()
+VECTOR_SIZE_IMAGE = image_model.get_embedding_dimension()
+if VECTOR_SIZE_TEXT is None or VECTOR_SIZE_TEXT <= 0:
+    raise ValueError("Dimensi embedding teks tidak valid")
+if VECTOR_SIZE_IMAGE is None or VECTOR_SIZE_IMAGE <= 0:
+    raise ValueError("Dimensi embedding gambar tidak valid")
+
+client = QdrantClient(path=os.path.join(base_dir, "qdrant_db"))
 failed_files = []
 
 try:
@@ -90,92 +103,82 @@ try:
             image_chunks = []      
             table_captions = {}    
             img_count = 0           
-            last_image_idx = None   
+            pending_image_caption = False
             last_was_table = False  
 
-            pre_md_lines = []
             current_section = "unknown"
 
-            for item, _ in (doc.iterate_items() if doc is not None else []):
-                if doc is None:
-                    continue
-                if not isinstance(item, DocItem):
-                    continue
-                page = item.prov[0].page_no if item.prov else None
-                if page is None:
-                    continue
-
-                if item.label.value in {"title", "section_header"}:
-                    current_section = clean_text(getattr(item, "text", "") or "") or current_section
-
-                # IMAGE
-                if isinstance(item, PictureItem):
-                    try:
-                        img = item.get_image(doc)
-                        if img is None:
-                            raise ValueError(f"Gambar tidak tersedia: {item.self_ref}")
-                        filename = f"{document_name}_figure_{img_count}_p{page}.png"
-                        path = os.path.join(image_dir, filename)
-                        abs_path = os.path.abspath(path)  
-                        img.save(path)
-
-                        caption = clean_text(item.caption_text(doc))
-
-                        image_chunks.append({
-                            "content": f"[IMAGE] Page {page} | File: {filename}" + (f" | Caption: {caption}" if caption else ""),
-                            "type": "image",
-                            "section": current_section,
-                            "page": str(page),
-                            "chunk_id": -1,
-                            "language": "unknown",
-                            "filename": abs_path,
-                            "caption": caption or ""
-                        })
-
-                        last_image_idx = len(pre_md_lines)
-                        img_count += 1
-                        last_was_table = False
-                    except Exception as e:
-                        raise RuntimeError(f"Ekstraksi gambar gagal: {item.self_ref}") from e
-
-                # TABLE ITEM - capture caption from surrounding text
-                elif isinstance(item, TableItem):
-                    try:
-                        caption = clean_text(item.caption_text(doc))
-                        if caption:
-                            if page not in table_captions:
-                                table_captions[page] = []
-                            table_captions[page].append(caption)
-                        last_was_table = True
-                    except Exception as e:
-                        raise RuntimeError(f"Ekstraksi caption tabel gagal: {item.self_ref}") from e
-
-                # TEXT - detect figure/table captions
-                elif isinstance(item, TextItem) and item.text:
-                    txt = clean_text(item.text)
-
-                    
-                    if last_was_table and re.match(r"^(Table|Tabel)\s*\d+", txt, re.IGNORECASE):
-                        last_was_table = False
+            if doc is not None:
+                for item, _ in doc.iterate_items():
+                    if not isinstance(item, DocItem):
+                        continue
+                    page = item.prov[0].page_no if item.prov else None
+                    if page is None:
                         continue
 
-                    if last_image_idx is not None:
-                        if len(txt) < 200 and re.match(r"^(Figure|Fig\.?|Gambar)\s*\d+", txt, re.IGNORECASE):
-                            if image_chunks:
-                                image_chunks[-1]["caption"] = txt
-                                image_chunks[-1]["content"] += f" | Caption: {txt}"
-                            last_image_idx = None
+                    if item.label.value in {"title", "section_header"}:
+                        current_section = clean_text(getattr(item, "text", "") or "") or current_section
+
+                    # IMAGE
+                    if isinstance(item, PictureItem):
+                        try:
+                            img = item.get_image(doc)
+                            if img is None:
+                                raise ValueError(f"Gambar tidak tersedia: {item.self_ref}")
+                            filename = f"{document_name}_figure_{img_count}_p{page}.png"
+                            path = os.path.join(image_dir, filename)
+                            abs_path = os.path.abspath(path)
+                            img.save(path)
+
+                            caption = clean_text(item.caption_text(doc))
+
+                            image_chunks.append({
+                                "content": f"[IMAGE] Page {page} | File: {filename}" + (f" | Caption: {caption}" if caption else ""),
+                                "type": "image",
+                                "section": current_section,
+                                "page": str(page),
+                                "chunk_id": -1,
+                                "language": "unknown",
+                                "filename": abs_path,
+                                "caption": caption
+                            })
+
+                            pending_image_caption = True
+                            img_count += 1
+                            last_was_table = False
+                        except Exception as e:
+                            raise RuntimeError(f"Ekstraksi gambar gagal: {item.self_ref}") from e
+
+                    # TABLE ITEM - capture caption from surrounding text
+                    elif isinstance(item, TableItem):
+                        try:
+                            caption = clean_text(item.caption_text(doc))
+                            if caption:
+                                table_captions.setdefault(page, []).append(caption)
+                            last_was_table = True
+                        except Exception as e:
+                            raise RuntimeError(f"Ekstraksi caption tabel gagal: {item.self_ref}") from e
+
+                    # TEXT - detect figure/table captions
+                    elif isinstance(item, TextItem) and item.text:
+                        txt = clean_text(item.text)
+
+                        if last_was_table and re.match(r"^(Table|Tabel)\s*\d+", txt, re.IGNORECASE):
+                            last_was_table = False
                             continue
 
-                    if re.match(r"^(Table|Tabel)\s*\d+", txt, re.IGNORECASE):
-                        if page not in table_captions:
-                            table_captions[page] = []
-                        table_captions[page].append(txt)
-                        last_was_table = False
-                        continue
+                        if pending_image_caption and len(txt) < 200 and re.match(r"^(Figure|Fig\.?|Gambar)\s*\d+", txt, re.IGNORECASE):
+                            image_chunks[-1]["caption"] = txt
+                            image_chunks[-1]["content"] += f" | Caption: {txt}"
+                            pending_image_caption = False
+                            continue
 
-                    pre_md_lines.append(txt)
-                    last_was_table = False
+                        if re.match(r"^(Table|Tabel)\s*\d+", txt, re.IGNORECASE):
+                            table_captions.setdefault(page, []).append(txt)
+                            last_was_table = False
+                            continue
+
+                        last_was_table = False
 
             print(f"Images extracted: {img_count}")
             print(f"Table captions found on pages: {list(table_captions.keys())}")
@@ -192,7 +195,7 @@ try:
                         continue
                     try:
                         prov = item.prov
-                        if prov and len(prov) > 0:
+                        if prov:
                             page_no = prov[0].page_no # Dapatkan nomor halaman elemen
                             text = clean_text(item.text) if isinstance(item, TextItem) and item.text else None
                             if text and page_no:
@@ -224,31 +227,21 @@ try:
                 text_lines = []
                 tables = []
                 table = []
-                current_section = None
-                table_section = None
+                current_section = "unknown"
+                table_section = "unknown"
                 table_id = 0
-                current_page = None
 
                 for line in lines:
                     if re.match(r"^#{1,6}\s+", line):
                         current_section = re.sub(r"^#{1,6}\s+", "", line).strip()
 
-                    for snippet, pno in page_map.items():
-                        if line.strip() and snippet.startswith(line.strip()[:30]):
-                            current_page = pno
-                            break
-
                     if is_table_like(line):
                         if not table:
                             table_section = current_section or "unknown"
 
-                        if "|" in line:
-                            row = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip()[1:-1])]
-                            if all(re.fullmatch(r":?-+:?", c) for c in row):
-                                continue
-                        else:
-                            parts = re.split(r"\s{2,}|\t", line.strip())
-                            row = [p.strip() for p in parts if p.strip()]
+                        row = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip()[1:-1])]
+                        if all(re.fullmatch(r":?-+:?", c) for c in row):
+                            continue
 
                         if len(row) >= 2:
                             table.append(row)
@@ -266,10 +259,9 @@ try:
 
                         # find caption from table_captions_map by page
                         cap = ""
-                        if table_page and table_page in table_captions_map:
-                            caps = table_captions_map[table_page]
-                            if caps:
-                                cap = caps.pop(0)  # consume one caption per table
+                        caps = table_captions_map.get(table_page, [])
+                        if caps:
+                            cap = caps.pop(0)  # consume one caption per table
 
                         for i in range(0, len(rows), max_rows_per_chunk):
                             chunk_rows = rows[i:i+max_rows_per_chunk]
@@ -291,7 +283,7 @@ try:
                                 "page": str(table_page) if table_page is not None else "unknown",
                                 "headers": headers,
                                 "rows": chunk_rows,
-                                "section": table_section or "unknown",
+                                "section": table_section,
                                 "table_id": f"table_{table_id}_chunk_{i}",
                                 "caption": cap,
                                 "raw_text": " ".join([" ".join(r) for r in table])
@@ -363,18 +355,9 @@ try:
             def find_section_by_position(chunk, section_index):
                 chunk_lines = [l.strip() for l in chunk.split("\n") if l.strip()]
 
-                best_idx = None
                 for cl in chunk_lines:
                     for item in section_index:
                         if cl in item["line"]:
-                            best_idx = item["idx"]
-                            break
-                    if best_idx is not None:
-                        break
-
-                if best_idx is not None:
-                    for item in reversed(section_index):
-                        if item["idx"] <= best_idx:
                             return item["section"]
 
                 return "unknown"
@@ -425,7 +408,7 @@ try:
                     "headers": t["headers"],
                     "rows": t["rows"],
                     "table_id": t["table_id"],
-                    "caption": t.get("caption", "")
+                    "caption": t["caption"]
                 })
                 chunk_id += 1
 
@@ -453,26 +436,6 @@ try:
             print("TOTAL CHUNKS:", len(chunks))
       
 
-            # EMBEDDING
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-
-            if text_model is None:
-                text_model = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",device=device)
-
-            # img embedding
-            if image_model is None:
-                image_model = SentenceTransformer(
-                    "clip-ViT-B-32",
-                    device=device
-                )
-
-            VECTOR_SIZE_TEXT = text_model.get_embedding_dimension()  # 384
-            VECTOR_SIZE_IMAGE = image_model.get_embedding_dimension()
-            if VECTOR_SIZE_TEXT is None or VECTOR_SIZE_TEXT <= 0:
-                raise ValueError("Dimensi embedding teks tidak valid")
-            if VECTOR_SIZE_IMAGE is None or VECTOR_SIZE_IMAGE <= 0:
-                raise ValueError("Dimensi embedding gambar tidak valid")
-
             # ENCODE TEXT CHUNKS (text + table)
             text_chunks = [c for c in chunks if c["type"] in ("text", "table")]
             img_only_chunks = [c for c in chunks if c["type"] in ("image", "video")]
@@ -491,15 +454,13 @@ try:
 
             # ENCODE IMAGE CHUNKS
             image_pil_list = []
-            image_valid_idx = []
 
-            for idx, c in enumerate(img_only_chunks):
-                path = os.path.join(image_dir, c["filename"])
+            for c in img_only_chunks:
+                path = c["filename"]
                 try:
                     with Image.open(path) as source_image:
                         pil_img = source_image.convert("RGB")
                     image_pil_list.append(pil_img)
-                    image_valid_idx.append(idx)
                 except Exception as e:
                     raise RuntimeError(f"Pembacaan gambar gagal: {c['filename']}") from e
 
@@ -513,11 +474,6 @@ try:
             finally:
                 for pil_img in image_pil_list:
                     pil_img.close()
-
-            # map back to img_only_chunks
-            img_embed_map = {}
-            for i, orig_idx in enumerate(image_valid_idx):
-                img_embed_map[orig_idx] = image_embeddings_raw[i]
 
             # caption text embedding for image (for "text" named vector)
             img_caption_inputs = [
@@ -539,9 +495,6 @@ try:
                 raise ValueError("Dimensi/jumlah embedding gambar tidak sesuai")
 
             # QDRANT
-            if client is None:
-                client = QdrantClient(path=os.path.join("qdrant_db"))
-
             collections = [col.name for col in client.get_collections().collections]
 
             if collection_name not in collections:
@@ -622,7 +575,7 @@ try:
                 if c["type"] == "video":
                     payload["timestamp_seconds"] = c["timestamp_seconds"]
                     payload["duration_seconds"] = c["duration_seconds"]
-                img_vec = img_embed_map[idx].tolist()
+                img_vec = image_embeddings_raw[idx].tolist()
 
                 points.append(
                     PointStruct(
@@ -651,5 +604,4 @@ try:
             failed_files.append(file_name)
             print(f"Gagal memproses {file_name}: {e}", flush=True)
 finally:
-    if client is not None:
-        client.close()
+    client.close()

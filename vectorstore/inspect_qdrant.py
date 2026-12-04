@@ -76,12 +76,10 @@ try:
                     print(f"table_id : {p.get('table_id')}")
                     print(f"headers : {p.get('headers')}")
             
-                if chunk_type == "image" :
+                if chunk_type in {"image", "video"}:
                     print(f"filename : {p.get('filename')}")
                     print(f"caption : {p.get('caption')}")
                 if chunk_type == "video" :
-                    print(f"filename : {p.get('filename')}")
-                    print(f"caption : {p.get('caption')}")
                     print(f"timestamp_seconds : {p.get('timestamp_seconds')}")
                     print(f"duration_seconds : {p.get('duration_seconds')}")
                 text_preview = str(p.get("document",""))[:120]
