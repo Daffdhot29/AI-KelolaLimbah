@@ -20,4 +20,4 @@ class QwenLocalProvider(LLMProvider) :
         kwargs["endpoint"] = DummyEndpoint()
         super().__init__(**kwargs)
 
-    def _create_chat
+    def _create_chat_

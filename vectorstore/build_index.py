@@ -1,7 +1,7 @@
 import json 
 import os 
 import numpy as np 
-import faiss 
+import faiss
 from sentence_transformers import SentenceTransformer 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
