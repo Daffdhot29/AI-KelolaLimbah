@@ -1,6 +1,7 @@
 import os 
 import numpy as np 
 from typing import Optional, Sequence,Dict,Type 
+from pydantic.main import BaseModel
 from trulens.core import TruSession, Feedback,Selector 
 from trulens.feedback import LLMProvider
 from trulens.core.database.connector.default import DefaultDBConnector
@@ -20,4 +21,5 @@ class QwenLocalProvider(LLMProvider) :
         kwargs["endpoint"] = DummyEndpoint()
         super().__init__(**kwargs)
 
-    def _create_chat_
+    def _create_chat_completion( self, prompt: Optional[str] = None, messages: Optional[Sequence[Dict]] = None,response_format: Optional[Type] = None,**kwargs) -> str:
+        

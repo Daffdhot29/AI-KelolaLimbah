@@ -119,4 +119,77 @@ def search_memory(query_vec: np.ndarray, user_id: str, k: int = 3, threshold: fl
     r = get_Redis()
     if r is None : 
         return []
-    emb
+    emb_bytes = query_vec.astype(np.float32).tobytes()
+
+    try:
+        query_str = f"(@user_id:{{{user_id}}})=>[KNN {k*2} @embedding $vec AS score]"
+        
+        res = r.execute_command(
+            "FT.SEARCH", INDEX_NAME,
+            query_str,
+            "PARAMS", "2", "vec", emb_bytes,
+            "SORTBY", "score", "ASC",  
+            "RETURN", "4", "text", "score", "timestamp", "user_id",
+            "DIALECT", "2",
+        )
+    except Exception as e:
+        log_event(f"[Memory] Search Error: {e}")
+        return []
+
+    memories = []
+    if not res or res[0] == 0:
+        return []
+
+    
+    for i in range(1, len(res), 2):
+        fields_raw = res[i + 1]
+        data = {}
+        
+        for j in range(0, len(fields_raw), 2):
+            k_name = fields_raw[j].decode() if isinstance(fields_raw[j], bytes) else fields_raw[j]
+            v = fields_raw[j + 1]
+            data[k_name] = v.decode("utf-8") if isinstance(v, bytes) else v
+
+        score = float(data.get("score", 1.0))
+        text = data.get("text", "")
+
+        if score <= threshold: 
+            memories.append(text)
+            print(f"[Memory] MATCH: dist={score:.4f} | {text[:50]}...")
+        else:
+            print(f"[Memory] DROPPED: dist={score:.4f} (Too far)")
+
+        if len(memories) >= k:
+            break
+
+    return memories
+
+def reset_memory(user_id: str, source: str = "manual"):
+    r = get_Redis()
+    if r is None:
+        return
+    cursor, keys = 0, []
+
+    while True:
+        cursor, batch = r.scan(cursor, match=f"memory:{user_id}:*", count=100)
+        keys.extend(batch)
+        if cursor == 0:
+            break
+
+    if keys:
+        r.delete(*keys)
+    log_event(f"[{source.upper()} RESET] {user_id} → deleted {len(keys)} memories")
+
+def start_auto_reset(user_id: str) -> threading.Event:
+    stop_event = threading.Event()
+
+    def _runner():
+        log_event(f"[AUTO RESET SCHEDULER] Started for '{user_id}' — interval: {RESET_INTERVAL}s")
+        while not stop_event.wait(RESET_INTERVAL):
+            reset_memory(user_id, source="auto")
+
+    t = threading.Thread(target=_runner, daemon=True)
+    t.start()
+    return stop_event
+
+create_index()
