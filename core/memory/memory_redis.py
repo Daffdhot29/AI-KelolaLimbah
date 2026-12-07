@@ -90,7 +90,7 @@ def create_index() :
     
 def save_memory(user_id : str, user_text: str, answer:str, embedding:np.ndarray):
     r = get_Redis()
-    if _r is None : 
+    if r is None : 
         return 
     
     key = f"memory:{user_id}:{uuid.uuid4().hex}"

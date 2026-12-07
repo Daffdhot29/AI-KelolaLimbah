@@ -15,11 +15,29 @@ import re
 import torch
 from langdetect import detect, DetectorFactory
 import os
+import sys
 from dotenv import load_dotenv
 import uuid
 from moviepy.video.io.VideoFileClip import VideoFileClip
 
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Support both module execution and running this script directly.
+if base_dir not in sys.path:
+    sys.path.insert(0, base_dir)
+
+from core.config import (
+    IMAGE_EMBEDDING_MODEL,
+    TEXT_EMBEDDING_MODEL,
+    VIDEO_EMBEDDING_MODEL,
+    VIDEO_FRAME_INTERVAL_SECONDS,
+)
+
+# Image and video frames share the "image" named vector and its encoder.
+if VIDEO_EMBEDDING_MODEL != IMAGE_EMBEDDING_MODEL:
+    raise ValueError("Video frames must use IMAGE_EMBEDDING_MODEL in this index")
+if VIDEO_FRAME_INTERVAL_SECONDS <= 0:
+    raise ValueError("VIDEO_FRAME_INTERVAL_SECONDS must be positive")
+
 load_dotenv(os.path.join(base_dir, ".env"))
 HF_TOKEN = os.environ["HF_TOKEN"]
 file_path = os.path.join(base_dir, "data")
@@ -46,7 +64,7 @@ document_metadata = {
     "video.mp4": ("video", "waste_videos", None),
 }
 company_name = None
-video_frame_interval = 10  
+video_frame_interval = VIDEO_FRAME_INTERVAL_SECONDS
 
 DetectorFactory.seed = 0
 
@@ -64,11 +82,11 @@ converter = DocumentConverter(
 )
 device = "cuda" if torch.cuda.is_available() else "cpu"
 text_model = SentenceTransformer(
-    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    TEXT_EMBEDDING_MODEL,
     device=device,
     token=HF_TOKEN,
 )
-image_model = SentenceTransformer("clip-ViT-B-32", device=device, token=HF_TOKEN)
+image_model = SentenceTransformer(IMAGE_EMBEDDING_MODEL, device=device, token=HF_TOKEN)
 VECTOR_SIZE_TEXT = text_model.get_embedding_dimension()
 VECTOR_SIZE_IMAGE = image_model.get_embedding_dimension()
 if VECTOR_SIZE_TEXT is None or VECTOR_SIZE_TEXT <= 0:
@@ -475,7 +493,7 @@ try:
                 for pil_img in image_pil_list:
                     pil_img.close()
 
-            # caption text embedding for image (for "text" named vector)
+         
             img_caption_inputs = [
                 f"Title: {document_title}\nCaption: {c.get('caption', '')}\nContent: {c['content']}"
                 for c in img_only_chunks

@@ -18,9 +18,14 @@ IMAGE_EMBEDDING_MODEL = "sentence-transformers/clip-ViT-B-32"
 
 IMAGE_QUERY_EMBEDDING_MODEL = "sentence-transformers/clip-ViT-B-32-multilingual-v1"
 
-VIDEO_EMBEDDING_MODEL = "microsoft/xclip-base-patch32"
+
+VIDEO_EMBEDDING_MODEL = "sentence-transformers/clip-ViT-B-32"
+VIDEO_QUERY_EMBEDDING_MODEL = "sentence-transformers/clip-ViT-B-32-multilingual-v1"
+VIDEO_FRAME_INTERVAL_SECONDS = 10
+
 
 RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
+
 
 MAIN_MODEL_LLM = "Qwen/Qwen2.5-3B-Instruct"
 
