@@ -25,16 +25,9 @@ base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if base_dir not in sys.path:
     sys.path.insert(0, base_dir)
 
-from core.config import (
-    IMAGE_EMBEDDING_MODEL,
-    TEXT_EMBEDDING_MODEL,
-    VIDEO_EMBEDDING_MODEL,
-    VIDEO_FRAME_INTERVAL_SECONDS,
-)
+from core.config import *
 
 # Image and video frames share the "image" named vector and its encoder.
-if VIDEO_EMBEDDING_MODEL != IMAGE_EMBEDDING_MODEL:
-    raise ValueError("Video frames must use IMAGE_EMBEDDING_MODEL in this index")
 if VIDEO_FRAME_INTERVAL_SECONDS <= 0:
     raise ValueError("VIDEO_FRAME_INTERVAL_SECONDS must be positive")
 
@@ -70,7 +63,7 @@ DetectorFactory.seed = 0
 
 
 pipeline_options = PdfPipelineOptions(
-    do_ocr=False,
+    do_ocr=True,
     generate_picture_images=True,
     do_table_structure=True,
     do_code_enrichment=True,
@@ -94,7 +87,7 @@ if VECTOR_SIZE_TEXT is None or VECTOR_SIZE_TEXT <= 0:
 if VECTOR_SIZE_IMAGE is None or VECTOR_SIZE_IMAGE <= 0:
     raise ValueError("Dimensi embedding gambar tidak valid")
 
-client = QdrantClient(path=os.path.join(base_dir, "qdrant_db"))
+client = QdrantClient(path=str(QDRANT_PATH))
 failed_files = []
 
 try:
@@ -104,8 +97,9 @@ try:
             document_name = os.path.splitext(file_name)[0]
             is_video = file_name.lower().endswith(".mp4")
             document_title, collection_name, document_year = document_metadata.get(
-                file_name, (document_name, "waste_videos" if is_video else "waste_reports", None)
+                file_name, (document_name, COLLECTION_NAME_MAP["waste_video" if is_video else "waste_report"], None)
             )
+            collection_name = COLLECTION_NAME_MAP.get(collection_name, collection_name)
             image_dir = os.path.join(base_dir, "output_images", document_name)
             os.makedirs(image_dir, exist_ok=True)
             print(f"Memproses: {file_name} -> {collection_name}", flush=True)
@@ -446,9 +440,9 @@ try:
                         })
                 img_count = len(image_chunks)
 
-            for img in image_chunks:
-                img["chunk_id"] = chunk_id
-                chunks.append(img)
+            for image_chunk in image_chunks:
+                image_chunk["chunk_id"] = chunk_id
+                chunks.append(image_chunk)
                 chunk_id += 1
 
             print("TOTAL CHUNKS:", len(chunks))
@@ -463,32 +457,32 @@ try:
                 for c in text_chunks
             ]
 
-            text_embeddings = text_model.encode(
+            text_embeddings: np.ndarray = np.asarray(text_model.encode(
                 text_inputs,
                 batch_size=32,
                 convert_to_numpy=True,
                 normalize_embeddings=True
-            ) if text_inputs else np.empty((0, VECTOR_SIZE_TEXT))
+            ), dtype=np.float32) if text_inputs else np.empty((0, VECTOR_SIZE_TEXT), dtype=np.float32)
 
             # ENCODE IMAGE CHUNKS
             image_pil_list = []
 
-            for c in img_only_chunks:
-                path = c["filename"]
-                try:
-                    with Image.open(path) as source_image:
-                        pil_img = source_image.convert("RGB")
-                    image_pil_list.append(pil_img)
-                except Exception as e:
-                    raise RuntimeError(f"Pembacaan gambar gagal: {c['filename']}") from e
-
             try:
-                image_embeddings_raw = image_model.encode(
+                for c in img_only_chunks:
+                    path = c["filename"]
+                    try:
+                        with Image.open(path) as source_image:
+                            pil_img = source_image.convert("RGB")
+                        image_pil_list.append(pil_img)
+                    except Exception as e:
+                        raise RuntimeError(f"Pembacaan gambar gagal: {c['filename']}") from e
+
+                image_embeddings_raw: np.ndarray = np.asarray(image_model.encode(
                     image_pil_list,
                     batch_size=16,
                     convert_to_numpy=True,
                     normalize_embeddings=True
-                ) if image_pil_list else np.array([])
+                ), dtype=np.float32) if image_pil_list else np.empty((0, VECTOR_SIZE_IMAGE), dtype=np.float32)
             finally:
                 for pil_img in image_pil_list:
                     pil_img.close()
@@ -498,18 +492,18 @@ try:
                 f"Title: {document_title}\nCaption: {c.get('caption', '')}\nContent: {c['content']}"
                 for c in img_only_chunks
             ]
-            img_caption_embeddings = text_model.encode(
+            img_caption_embeddings: np.ndarray = np.asarray(text_model.encode(
                 img_caption_inputs,
                 batch_size=32,
                 convert_to_numpy=True,
                 normalize_embeddings=True
-            ) if img_caption_inputs else np.empty((0, VECTOR_SIZE_TEXT))
+            ), dtype=np.float32) if img_caption_inputs else np.empty((0, VECTOR_SIZE_TEXT), dtype=np.float32)
 
             if text_embeddings.shape != (len(text_chunks), VECTOR_SIZE_TEXT):
                 raise ValueError("Dimensi/jumlah embedding teks tidak sesuai")
             if img_caption_embeddings.shape != (len(img_only_chunks), VECTOR_SIZE_TEXT):
                 raise ValueError("Dimensi/jumlah embedding caption tidak sesuai")
-            if image_pil_list and image_embeddings_raw.shape != (len(img_only_chunks), VECTOR_SIZE_IMAGE):
+            if image_embeddings_raw.shape != (len(img_only_chunks), VECTOR_SIZE_IMAGE):
                 raise ValueError("Dimensi/jumlah embedding gambar tidak sesuai")
 
             # QDRANT
@@ -532,7 +526,7 @@ try:
                     if vectors_config[name].size != size or vectors_config[name].distance != Distance.COSINE:
                         raise ValueError(f"Konfigurasi vector {name} pada {collection_name} tidak sesuai; collection dipertahankan")
 
-            points = []
+            points: list[PointStruct] = []
 
             # text / table chunks
             for i, c in enumerate(text_chunks):

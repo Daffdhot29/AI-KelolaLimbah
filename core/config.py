@@ -10,17 +10,13 @@ STORAGE_DIR = BASE_DIR/"storage"
 COLLECTION_METADATA_PATH = STORAGE_DIR/"collections.json"
 COLLECTION_INDEX_PATH = STORAGE_DIR/"collection.index"
 COLLECTION_NAMES_PATH = STORAGE_DIR/"collection_names.json"
-
+COLLECTION_RETRIEVAL_MODEL = "multi-qa-MiniLM-L6-cos-v1"
 
 TEXT_EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 IMAGE_EMBEDDING_MODEL = "sentence-transformers/clip-ViT-B-32"
-
 IMAGE_QUERY_EMBEDDING_MODEL = "sentence-transformers/clip-ViT-B-32-multilingual-v1"
 
-
-VIDEO_EMBEDDING_MODEL = "sentence-transformers/clip-ViT-B-32"
-VIDEO_QUERY_EMBEDDING_MODEL = "sentence-transformers/clip-ViT-B-32-multilingual-v1"
 VIDEO_FRAME_INTERVAL_SECONDS = 10
 
 

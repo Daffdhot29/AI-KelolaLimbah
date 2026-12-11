@@ -1,4 +1,5 @@
 import os 
+import subprocess
 import sys
 
 from trulens.core import TruSession
@@ -22,10 +23,10 @@ if __name__ == "__main__":
     print(f"Membuka dashboard di port 8506...\n")
     
     try:
-       
         proc = run_dashboard(session=session, port=8506)
-        
-        
+        if not isinstance(proc, subprocess.Popen):
+            raise TypeError("TruLens tidak mengembalikan proses subprocess.Popen.")
+
         proc.wait()
     except KeyboardInterrupt:
         print("\nDashboard dihentikan oleh user.")
