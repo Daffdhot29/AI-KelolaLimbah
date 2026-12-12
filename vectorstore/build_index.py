@@ -4,12 +4,12 @@ import numpy as np
 import faiss
 from sentence_transformers import SentenceTransformer 
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-STORAGE_DIR = os.path.join(BASE_DIR, "storage")
-JSON_PATH = os.path.join(STORAGE_DIR, "collections.json")
-INDEX_PATH = os.path.join(STORAGE_DIR,"collections.index")
-NAMES_PATH = os.path.join(STORAGE_DIR," collections_names.json")
-MODEL_NAME = "multi-qa-MiniLM-L6-cos-v1"
+from core.config import (STORAGE_DIR, COLLECTION_METADATA_PATH, COLLECTION_INDEX_PATH,
+                         COLLECTION_NAMES_PATH, COLLECTION_RETRIEVAL_MODEL)
+JSON_PATH = str(COLLECTION_METADATA_PATH)
+INDEX_PATH = str(COLLECTION_INDEX_PATH)
+NAMES_PATH = str(COLLECTION_NAMES_PATH)
+MODEL_NAME = COLLECTION_RETRIEVAL_MODEL
 
 def load_collections(json_path:str = JSON_PATH) -> dict: 
     with open(json_path,"r",encoding="utf-8") as f : 

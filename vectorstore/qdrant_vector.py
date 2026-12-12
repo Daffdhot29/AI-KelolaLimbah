@@ -19,13 +19,12 @@ import sys
 from dotenv import load_dotenv
 import uuid
 from moviepy.video.io.VideoFileClip import VideoFileClip
+from core.config import *
 
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Support both module execution and running this script directly.
+
 if base_dir not in sys.path:
     sys.path.insert(0, base_dir)
-
-from core.config import *
 
 # Image and video frames share the "image" named vector and its encoder.
 if VIDEO_FRAME_INTERVAL_SECONDS <= 0:
@@ -44,7 +43,7 @@ if not file_paths:
     raise ValueError(f"Tidak ada PDF/MP4 di {file_path}")
 
 
-document_metadata = {
+document_metadata: dict[str, tuple[str, str, str | None]] = {
     "9789241548564_eng.pdf": ("Safe management of wastes from health-care activities, Second edition", "waste_guides", "2014"),
     "CHAPTER 1.pdf": ("IPCC: Biological Treatment of Solid Waste", "waste_guides", "2006"),
     "food_waste_index_report_2024.pdf": ("Food Waste Index Report 2024", "waste_reports", "2024"),
@@ -102,7 +101,7 @@ try:
             collection_name = COLLECTION_NAME_MAP.get(collection_name, collection_name)
             image_dir = os.path.join(base_dir, "output_images", document_name)
             os.makedirs(image_dir, exist_ok=True)
-            print(f"Memproses: {file_name} -> {collection_name}", flush=True)
+            print(f"Memproses: {file_name} => {collection_name}", flush=True)
             result = converter.convert(file_path) if not is_video else None
             if result is not None and result.status != ConversionStatus.SUCCESS:
                 raise ValueError(f"Konversi dokumen tidak lengkap: {result.status}")
@@ -312,16 +311,15 @@ try:
 
             # SECTION INDEX
             def build_section_line_index(md):
-                lines = md.split("\n") # Pisah teks markdown per baris
+                lines = md.split("\n") 
                 indexed = []
-                current_section = "unknown" # Nama bab default jika belum terdeteksi judul
+                current_section = "unknown" 
 
                 for idx, line in enumerate(lines):
-                    # Deteksi dan simpan nama bab/header baru
+                    # Deteksi dan simpan nama bab baru
                     if re.match(r"^#{1,6}\s+", line):
                         current_section = re.sub(r"^#{1,6}\s+", "", line).strip()
 
-                    # Simpan metadata baris non-kosong ke indeks pemetaan bab
                     if line.strip():
                         indexed.append({
                             "line": line.strip(),

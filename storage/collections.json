@@ -1,0 +1,8 @@
+{
+  "waste_report": {"description": "Laporan pengelolaan sampah dan limbah, timbulan, komposisi, dan kinerja pengolahan.", "keywords": ["laporan", "timbulan", "statistik", "komposisi", "report"]},
+  "waste_regulation": {"description": "Peraturan, kebijakan, dan standar pengelolaan sampah dan limbah.", "keywords": ["peraturan", "regulasi", "undang-undang", "kebijakan", "hukum", "regulation"]},
+  "waste_guide": {"description": "Panduan praktis pemilahan sampah, daur ulang, pengomposan, serta penanganan limbah rumah tangga.", "keywords": ["panduan", "cara", "memilah", "pemilahan", "kompos", "organik", "daur ulang", "guide"]},
+  "waste_research": {"description": "Penelitian dan teknologi pengolahan limbah, daur ulang, serta dampak lingkungan.", "keywords": ["penelitian", "riset", "jurnal", "teknologi", "research"]},
+  "waste_image": {"description": "Gambar dan ilustrasi jenis sampah, pemilahan, serta pengolahan limbah.", "keywords": ["gambar", "foto", "ilustrasi", "image"]},
+  "waste_video": {"description": "Video tutorial pengelolaan sampah dan limbah beserta frame dan waktu sumber.", "keywords": ["video", "tutorial", "rekaman", "frame"]}
+}

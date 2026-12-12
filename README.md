@@ -6,7 +6,7 @@ Topik yang dituju meliputi pemilahan sampah, pengurangan limbah, daur ulang, pen
 
 ## Status proyek
 
-Proyek masih dalam pengembangan dan belum memiliki aplikasi chatbot yang terhubung dari awal sampai akhir. Modul ingestion, konfigurasi model, akses, memori, dan dashboard sudah memiliki implementasi; beberapa bagian integrasi masih perlu diselesaikan.
+Proyek menyediakan antarmuka chatbot Gradio yang menghubungkan retrieval teks/gambar, model jawaban, dan memori Redis opsional. Basis pengetahuan dan indeks koleksi harus disiapkan sebelum pertanyaan berbasis referensi dapat diproses. Pemilihan peran pada antarmuka merupakan simulasi akses lokal, bukan sistem login.
 
 | Komponen | Implementasi saat ini |
 | --- | --- |
@@ -14,13 +14,13 @@ Proyek masih dalam pengembangan dan belum memiliki aplikasi chatbot yang terhubu
 | Ingestion video | Pengambilan frame MP4 setiap 10 detik sesuai konfigurasi, beserta metadata waktu. Belum ada transkripsi audio. |
 | Model jawaban | Qwen2.5-3B-Instruct, dengan fungsi jawaban biasa dan streaming. |
 | Deskripsi gambar | BLIP mengubah gambar menjadi deskripsi teks untuk digunakan sebagai konteks. |
-| Pemilihan koleksi | Tersedia skrip indeks FAISS dan pencarian koleksi; lokasi file indeks belum konsisten antarmodul. |
-| Retrieval dokumen | `core/retrieval/router.py` dan `engine.py` masih kosong. |
+| Pemilihan koleksi | Metadata ada di `storage/collections.json`; pembuat indeks dan router memakai path yang sama dari `core/config.py`. |
+| Retrieval dokumen | Router memilih koleksi, engine mencari teks/gambar di Qdrant lalu menggabungkan hasil relevan sesuai izin. |
 | Akses | Fungsi izin berdasarkan peran `admin`, `user`, dan `guest`; belum merupakan sistem login. |
-| Memori | Fungsi simpan, cari, dan hapus percakapan per pengguna di Redis; koneksi belum dikonfigurasi. |
+| Memori | Simpan, cari, dan hapus per sesi; koneksi opsional melalui variabel lingkungan Redis. |
 | Langfuse | Klien observabilitas dan pengambilan prompt `main_prompt`; prompt lokal digunakan jika layanan atau prompt tidak tersedia. |
-| TruLens | Konfigurasi SQLite dan peluncur dashboard tersedia; provider evaluasi lokal masih belum selesai. |
-| Antarmuka | Ada dashboard evaluasi Streamlit, tetapi belum ada antarmuka chatbot utama. |
+| TruLens | Konfigurasi evaluasi dan peluncur dashboard tersedia di `evaluate/`. |
+| Antarmuka | Chatbot Gradio 6 pada `app/interface.py`, dengan CSS responsif di `app/interface.css`. |
 
 ## Alur yang dituju
 
@@ -49,7 +49,7 @@ Qwen yang digunakan merupakan model teks. Gambar dan video tidak dikirim langsun
 | Prompt dan observabilitas | Langfuse |
 | Evaluasi | TruLens dan SQLite |
 
-`core/config.py` juga menyiapkan model query visual multibahasa dan reranker `BAAI/bge-reranker-v2-m3`; keduanya belum terhubung ke engine retrieval.
+Engine menggunakan model query visual multibahasa dan reranker `BAAI/bge-reranker-v2-m3` dari konfigurasi proyek.
 
 ## Struktur proyek
 
@@ -64,15 +64,15 @@ AIKelolaLimbah/
 │   ├── memory/memory_redis.py      # Memori percakapan per pengguna
 │   └── retrieval/
 │       ├── collection_retrieval.py # Pencarian koleksi melalui FAISS
-│       ├── router.py               # Belum diimplementasikan
-│       └── engine.py               # Belum diimplementasikan
+│       ├── router.py               # Routing koleksi FAISS dan keyword
+│       └── engine.py               # Retrieval teks/gambar dan fusion
 ├── vectorstore/
 │   ├── qdrant_vector.py            # Ingestion PDF dan MP4
 │   ├── inspect_qdrant.py           # Pemeriksaan koleksi dan metadata
 │   ├── dummy_collection.py         # Pembuatan koleksi kosong
 │   └── build_index.py              # Pembuatan indeks koleksi FAISS
 ├── evaluate/
-│   ├── evaluation.py               # Konfigurasi TruLens; provider belum selesai
+│   ├── evaluation.py               # Konfigurasi provider evaluasi TruLens
 │   ├── run_trulens_dashboard.py    # Peluncur dashboard TruLens
 │   └── custom_dashboard.py         # Dashboard evaluasi Streamlit
 ├── data/                           # PDF, MP4, dan database evaluasi lokal
@@ -83,7 +83,7 @@ Folder `qdrant_db/` dan `output_images/` dibuat saat ingestion dijalankan. Data 
 
 ## Persiapan lingkungan
 
-Jalankan perintah dari direktori utama proyek. Gunakan Python 3.10 atau lebih baru sesuai sintaks kode. GPU CUDA disarankan untuk pemrosesan model; Qwen menggunakan float32 jika CUDA tidak tersedia. Model Qwen dan BLIP dimuat saat `app.ai_config` diimpor, sehingga memerlukan memori dan waktu pemuatan.
+Jalankan perintah dari direktori utama proyek. Gunakan Python 3.10 atau lebih baru sesuai sintaks kode dan kompatibilitas dependensi yang dipakai. GPU CUDA disarankan untuk pemrosesan model; Qwen menggunakan float32 jika CUDA tidak tersedia. Qwen dan BLIP dimuat saat diperlukan; embedding dan reranker dimuat saat engine pertama kali digunakan.
 
 Contoh persiapan di PowerShell:
 
@@ -93,7 +93,7 @@ python -m venv .venv
 python -m pip install --upgrade pip
 python -m pip install torch transformers accelerate pillow langfuse python-dotenv
 python -m pip install docling sentence-transformers langchain-text-splitters qdrant-client numpy langdetect moviepy faiss-cpu
-python -m pip install redis trulens-core trulens-feedback trulens-dashboard streamlit pandas
+python -m pip install redis trulens-core trulens-feedback trulens-dashboard streamlit pandas "gradio>=6,<7"
 ```
 
 Daftar tersebut diturunkan dari import kode; proyek belum menyediakan berkas dependensi dengan versi yang dikunci. Sesuaikan instalasi PyTorch dengan lingkungan CUDA yang digunakan. Akses unduhan model diperlukan pada pemakaian pertama.
@@ -109,7 +109,7 @@ LANGFUSE_BASE_URL=https://cloud.langfuse.com
 
 Ingestion saat ini membaca `HF_TOKEN` sebagai variabel wajib. Langfuse bersifat opsional untuk penyusunan prompt: jika dikonfigurasi, buat prompt bertipe teks bernama `main_prompt`, dengan placeholder `{{query}}` dan `{{context}}` sesuai kebutuhan. Jika tidak tersedia, aturan asisten lokal tetap digunakan.
 
-Koneksi Redis masih berisi host dan password kosong di `core/memory/memory_redis.py`. Konfigurasikan koneksi sebelum memakai memori dan gunakan Redis yang mendukung perintah `FT.CREATE` serta pencarian vektor. Saat koneksi gagal, fungsi memori dinonaktifkan. Modul tersebut mencoba membuat ulang indeks saat diimpor; memori memiliki TTL 24 jam, dan scheduler reset per pengguna berjalan setiap 20 menit hanya jika `start_auto_reset()` dipanggil.
+Koneksi Redis bersifat opsional. Salin pengaturan yang diperlukan dari `.env.example` ke `.env`: gunakan `REDIS_URL` atau kombinasi `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, dan `REDIS_SSL`. Gunakan Redis yang mendukung pencarian vektor. Tanpa konfigurasi atau saat koneksi gagal, chat tetap berjalan tanpa memori Redis. Indeks diperiksa saat koneksi pertama dan dibuat hanya jika belum ada; indeks yang tersedia tidak dihapus. Memori memiliki TTL 24 jam. Antarmuka menggunakan ID sesi terpisah untuk setiap percakapan.
 
 ## Menjalankan modul yang tersedia
 
@@ -160,13 +160,25 @@ Peluncur TruLens menggunakan port `8506` dan database `data/trulens_eval.sqlite`
 python -m streamlit run evaluate/custom_dashboard.py
 ```
 
-Dashboard khusus masih memerlukan perbaikan pembacaan feedback sebelum digunakan sebagai laporan evaluasi. Provider pada `evaluate/evaluation.py` juga masih memiliki metode tanpa implementasi sehingga belum dapat dipakai untuk menghitung skor jawaban.
+Dashboard khusus masih memerlukan perbaikan pembacaan feedback sebelum digunakan sebagai laporan evaluasi. Provider lokal pada `evaluate/evaluation.py` memanggil Qwen untuk evaluasi; kompatibilitas dashboard perlu diperiksa terhadap versi TruLens yang digunakan.
 
-## Integrasi berikutnya
+## Antarmuka
 
-- Lengkapi router dan engine agar pertanyaan dapat mengambil konteks dari Qdrant sesuai izin koleksi.
-- Samakan lokasi serta nama file indeks FAISS antara konfigurasi, pembuat indeks, dan pencarian koleksi. Saat ini pembuat indeks memakai `vectorstore/storage/` dan nama file dengan spasi awal, sedangkan pencarian memakai `storage/` di root. Metadata `collections.json` juga perlu disediakan.
-- Hubungkan retrieval, deskripsi visual, memori, dan pembangkitan jawaban ke antarmuka chatbot.
-- Selesaikan provider evaluasi TruLens dan pembacaan feedback di dashboard khusus.
+Jalankan antarmuka dari root proyek:
+
+```powershell
+python app/interface.py
+```
+
+Antarmuka dapat dibuka sebelum model dan data disiapkan. Untuk jawaban berbasis referensi, jalankan ingestion dan bangun indeks routing terlebih dahulu:
+
+```powershell
+python -m vectorstore.qdrant_vector
+python -m vectorstore.build_index
+```
+
+Hentikan aplikasi sebelum ingestion atau diagnostik Qdrant karena penyimpanan lokal tidak dapat dibuka beberapa proses bersamaan. File gambar yang ditampilkan berasal dari `output_images/`; unggahan pengguna dibatasi ke PNG, JPG, JPEG, atau WEBP, maksimal 10 MB per file.
+
+Panduan setiap skrip diagnostik tersedia di [scripts/README.md](scripts/README.md).
 
 Jawaban bergantung pada kualitas dan kelengkapan referensi yang dimasukkan. Deskripsi visual merupakan perkiraan; identifikasi jenis atau bahaya limbah memerlukan informasi pendukung yang memadai.

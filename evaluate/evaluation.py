@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 import os 
 import numpy as np 
+from collections.abc import Iterable
 from typing import Optional, Sequence,Dict,Type 
 from pydantic.main import BaseModel
 from trulens.core import TruSession, Feedback,Selector 
@@ -45,12 +48,15 @@ def _get_provider() -> QwenLocalProvider :
         _provider = QwenLocalProvider()
     return _provider
 
+def mean_score(scores: Iterable[float] | Iterable[tuple[float, float]]) -> float:
+    return float(np.mean(list(scores)))
+
 def get_feedback_functions() -> list:
     p = _get_provider()
 
     f_answer_relevance = (Feedback(p.relevance_with_cot_reasons, name="Answer Relevance").on_input_output())
 
-    f_context_relevance = (Feedback(p.context_relevance_with_cot_reasons, name="Context Relevance").on_input().on({"context": Selector(function_name="retrieve_chunk", function_attribute="return")}).aggregate(np.mean))
+    f_context_relevance = (Feedback(p.context_relevance_with_cot_reasons, name="Context Relevance").on_input().on({"context": Selector(function_name="retrieve_chunk", function_attribute="return")}).aggregate(mean_score))
 
     f_groundedness = (
         Feedback(p.groundedness_measure_with_cot_reasons, name="Groundedness")

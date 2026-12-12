@@ -5,10 +5,14 @@ import re
 from sentence_transformers import SentenceTransformer
 from core.config import *
 from langfuse import Langfuse
+from threading import Lock
 
 
 class CollectionRouter : 
     def __init__(self) : 
+        for path in (COLLECTION_METADATA_PATH, COLLECTION_INDEX_PATH, COLLECTION_NAMES_PATH):
+            if not path.is_file():
+                raise FileNotFoundError("Indeks koleksi belum lengkap. Jalankan python -m vectorstore.build_index")
         self.metadata = self._load_metadata()
         self.model = SentenceTransformer(COLLECTION_RETRIEVAL_MODEL)
         self.index = faiss.read_index(str(COLLECTION_INDEX_PATH))
@@ -140,9 +144,12 @@ class CollectionRouter :
 
         return candidates[:TOP_K_COLLECTIONS]
 
-print("Initializing CollectionRouter...")
-router = CollectionRouter()
-print("CollectionRouter initialized.")
+router = None
+_router_lock = Lock()
 
 def get_router():
+    global router
+    with _router_lock:
+        if router is None:
+            router = CollectionRouter()
     return router

@@ -1,3 +1,10 @@
 .env
 
 data/
+__pycache__/
+*.py[cod]
+.venv/
+qdrant_db/
+output_images/
+storage/*.index
+storage/collection_names.json

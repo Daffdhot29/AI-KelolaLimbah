@@ -2,6 +2,7 @@ import os
 import uuid 
 import datetime 
 import threading 
+import re
 from pathlib import Path 
 from dotenv import load_dotenv
 
@@ -25,23 +26,32 @@ def get_Redis() -> redis.Redis | None :
     if _r is not None : 
         return _r 
 
+    if not os.getenv("REDIS_URL") and not os.getenv("REDIS_HOST"):
+        return None
     try : 
-        client = redis.Redis(
-            host='',
-            port=15454,
-            username="default",
-            password="",
-            ssl=False,
+        options = dict(
             socket_connect_timeout=5,
             socket_timeout=5,
             decode_responses=False
         )
+        if os.getenv("REDIS_URL"):
+            client = redis.Redis.from_url(os.environ["REDIS_URL"], **options)
+        else:
+            client = redis.Redis(
+                host=os.environ["REDIS_HOST"],
+                port=int(os.getenv("REDIS_PORT", "6379")),
+                username=os.getenv("REDIS_USERNAME", "default"),
+                password=os.getenv("REDIS_PASSWORD") or None,
+                ssl=os.getenv("REDIS_SSL", "false").lower() in {"1", "true", "yes"},
+                **options,
+            )
 
         client.ping()
         _r = client
+        create_index()
         print("[Memory] Redis Connected")
     except Exception as e : 
-        print(f"[Memory] Redis unavailable: {e}. Memory Disabled")
+        print(f"[Memory] Redis unavailable ({type(e).__name__}). Memory Disabled")
         _r = None
     return _r
 
@@ -63,10 +73,11 @@ def create_index() :
         return 
     
     try : 
-        r.execute_command("FT.DROPINDEX",INDEX_NAME)
-        print(f"[Memory] Old Index '{INDEX_NAME}'dropped — will recreate")
-    except Exception : 
-        pass 
+        r.execute_command("FT.INFO", INDEX_NAME)
+        return
+    except redis.ResponseError as exc:
+        if "unknown index" not in str(exc).lower() and "no such index" not in str(exc).lower():
+            raise
     
     try : 
         r.execute_command(
@@ -122,7 +133,8 @@ def search_memory(query_vec: np.ndarray, user_id: str, k: int = 3, threshold: fl
     emb_bytes = query_vec.astype(np.float32).tobytes()
 
     try:
-        query_str = f"(@user_id:{{{user_id}}})=>[KNN {k*2} @embedding $vec AS score]"
+        escaped_user = re.sub(r"([^\w])", r"\\\1", user_id)
+        query_str = f"(@user_id:{{{escaped_user}}})=>[KNN {k*2} @embedding $vec AS score]"
         
         res = r.execute_command(
             "FT.SEARCH", INDEX_NAME,
@@ -191,5 +203,3 @@ def start_auto_reset(user_id: str) -> threading.Event:
     t = threading.Thread(target=_runner, daemon=True)
     t.start()
     return stop_event
-
-create_index()

@@ -7,6 +7,7 @@ from qdrant_client.models import Filter, FieldCondition, MatchAny
 from sentence_transformers import SentenceTransformer, CrossEncoder
 import numpy as np
 from PIL import Image
+from threading import Lock
 
 from core.config import *
 from core.access.access_control import validate_access, ROLE_PERMISSIONS, generate_no_access_response
@@ -14,12 +15,15 @@ from core.retrieval.router import get_router
 
 class RAGEngine :
     def __init__(self) :
+        if not (QDRANT_PATH / "meta.json").is_file():
+            raise FileNotFoundError("Basis data Qdrant belum tersedia. Jalankan ingestion terlebih dahulu.")
+        self.router = get_router()
         self.text_model = SentenceTransformer(TEXT_EMBEDDING_MODEL)
         self.image_model = SentenceTransformer(IMAGE_EMBEDDING_MODEL)
         self.query_image_model = SentenceTransformer(IMAGE_QUERY_EMBEDDING_MODEL)
         self.reranker = CrossEncoder(RERANKER_MODEL)
-        self.client = QdrantClient(str(QDRANT_PATH))
-        self.router = get_router()
+        # Engine dimuat pada worker UI, sedangkan retrieval berjalan di event loop.
+        self.client = QdrantClient(path=str(QDRANT_PATH), force_disable_check_same_thread=True)
 
     @staticmethod
     def _normalize_text(text: Any) -> str:
@@ -293,7 +297,6 @@ class RAGEngine :
             print(f"[Stream:Image] Done. Top {len(top)} visual matches. (Denied: {len(denied_list)})")
             return top, denied_list
 
-        # Jalankan Kedua Jalur secara Simultan
         print("[Engine] Launching dual-stream search...")
         t_start = time.perf_counter()
 
@@ -392,10 +395,13 @@ class RAGEngine :
 
 
 
-print("Initializing RAGEngine (Loading Embedding & Reranker models)...")
-engine = RAGEngine()
-print("RAGEngine initialized.")
+engine = None
+_engine_lock = Lock()
 
 
 def get_engine():
+    global engine
+    with _engine_lock:
+        if engine is None:
+            engine = RAGEngine()
     return engine
