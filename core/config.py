@@ -1,4 +1,5 @@
 from pathlib import Path 
+import os
 from dotenv import load_dotenv 
 
 load_dotenv()
@@ -24,10 +25,19 @@ RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
 
 
 MAIN_MODEL_LLM = "Qwen/Qwen2.5-3B-Instruct"
+LLM_BACKEND = os.getenv("LLM_BACKEND", "llama_cpp").strip().lower()
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://127.0.0.1:18080/v1").rstrip("/")
+LLM_SERVER_MODEL = os.getenv("LLM_SERVER_MODEL", "kelola-qwen")
+LLM_MAX_NEW_TOKENS = int(os.getenv("LLM_MAX_NEW_TOKENS", "256"))
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "180"))
+if LLM_BACKEND not in {"llama_cpp", "transformers"}:
+    raise ValueError("LLM_BACKEND harus llama_cpp atau transformers")
+if LLM_MAX_NEW_TOKENS <= 0 or LLM_TIMEOUT_SECONDS <= 0:
+    raise ValueError("Batas token dan timeout LLM harus positif")
 
 TOP_K_COLLECTIONS = 3
-TOP_K_RETRIEVE = 50
-FINAL_TOP_K = 15
+TOP_K_RETRIEVE = 10
+FINAL_TOP_K = 5
 ROUTING_CONFIDENCE_THRESHOLD = 0.6 
 
 APP_TITLE = "AI KelolaLimbah"

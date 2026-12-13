@@ -18,6 +18,7 @@ import os
 import sys
 from dotenv import load_dotenv
 import uuid
+import argparse
 from moviepy.video.io.VideoFileClip import VideoFileClip
 from core.config import *
 
@@ -41,6 +42,15 @@ file_paths = [
 ]
 if not file_paths:
     raise ValueError(f"Tidak ada PDF/MP4 di {file_path}")
+
+parser = argparse.ArgumentParser(description="Ingest PDF/MP4 ke Qdrant lokal")
+parser.add_argument("--files", nargs="+", help="Nama file di data/ yang akan diproses")
+args = parser.parse_args()
+if args.files:
+    missing = set(args.files) - {os.path.basename(path) for path in file_paths}
+    if missing:
+        parser.error(f"File tidak ditemukan: {sorted(missing)}")
+    file_paths = [path for path in file_paths if os.path.basename(path) in args.files]
 
 
 document_metadata: dict[str, tuple[str, str, str | None]] = {
@@ -615,3 +625,7 @@ try:
             print(f"Gagal memproses {file_name}: {e}", flush=True)
 finally:
     client.close()
+
+if failed_files:
+    print(f"File gagal: {', '.join(failed_files)}", flush=True)
+    sys.exit(1)

@@ -16,36 +16,29 @@ VECTOR_DIM = 384
 TTL_SECONDS = 86400
 RESET_INTERVAL = 1200
 LOG_FILE = Path(__file__).parent/"memory_log.txt"
+HOST= os.getenv("HOST", "localhost")
+PORT = int(os.getenv("PORT", "15454"))
+PASSWORD = os.getenv("PASSWORD")
 
 _r : redis.Redis | None = None 
 
 def get_Redis() -> redis.Redis | None : 
 
     global _r 
-
     if _r is not None : 
         return _r 
 
-    if not os.getenv("REDIS_URL") and not os.getenv("REDIS_HOST"):
-        return None
     try : 
-        options = dict(
+        client = redis.Redis(
+            host=HOST,
+            port=PORT,
+            decode_responses=False,
+            username="default",
+            password=PASSWORD,
+            ssl=False,
             socket_connect_timeout=5,
             socket_timeout=5,
-            decode_responses=False
         )
-        if os.getenv("REDIS_URL"):
-            client = redis.Redis.from_url(os.environ["REDIS_URL"], **options)
-        else:
-            client = redis.Redis(
-                host=os.environ["REDIS_HOST"],
-                port=int(os.getenv("REDIS_PORT", "6379")),
-                username=os.getenv("REDIS_USERNAME", "default"),
-                password=os.getenv("REDIS_PASSWORD") or None,
-                ssl=os.getenv("REDIS_SSL", "false").lower() in {"1", "true", "yes"},
-                **options,
-            )
-
         client.ping()
         _r = client
         create_index()
@@ -76,7 +69,12 @@ def create_index() :
         r.execute_command("FT.INFO", INDEX_NAME)
         return
     except redis.ResponseError as exc:
-        if "unknown index" not in str(exc).lower() and "no such index" not in str(exc).lower():
+        message = str(exc).lower()
+        if not any(text in message for text in (
+            "unknown index",
+            "no such index",
+            "search_index_not_found",
+        )):
             raise
     
     try : 

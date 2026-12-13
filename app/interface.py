@@ -1,5 +1,4 @@
-﻿"""Antarmuka Gradio untuk asisten pengelolaan sampah dan limbah."""
-import asyncio
+﻿import asyncio
 import copy
 import logging
 import mimetypes
@@ -7,14 +6,16 @@ from pathlib import Path
 import re
 import sys
 import uuid
+from core.memory import memory_redis
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import gradio as gr
+from gradio.themes import Soft
 from core.config import APP_TITLE, BASE_DIR
 from core.access.access_control import generate_no_access_response
+from core.retrieval.engine import get_engine
+from app.ai_config import build_messages, check_topic, generate_answer_stream
 
-
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 logger = logging.getLogger(__name__)
 APP_CSS = Path(__file__).with_name('interface.css').read_text(encoding='utf-8')
 IMAGE_TYPES = {'.png', '.jpg', '.jpeg', '.webp'}
@@ -82,13 +83,10 @@ def add_user_message(message, history):
 
 
 def _memory_module():
-    from core.memory import memory_redis
     return memory_redis
 
 
 def _load_backend():
-    from core.retrieval.engine import get_engine
-    from app.ai_config import build_messages, generate_answer_stream
     return get_engine(), build_messages, generate_answer_stream
 
 
@@ -116,7 +114,24 @@ async def bot_response(history, role, session_id):
         return
     user_key = f'{role.lower()}_{session_id}'
     try:
-
+        if query:
+            history[-1]['content'] = 'Sedang memeriksa topik pertanyaan...'
+            yield history, 'Memeriksa topik pertanyaan...'
+            topic = await asyncio.to_thread(check_topic, query, past)
+            if topic == 'OUT_OF_SCOPE':
+                history[-1]['content'] = (
+                    'Saya hanya membantu pertanyaan tentang pengelolaan sampah dan limbah.'
+                )
+                yield history, 'Permintaan di luar cakupan.'
+                return
+            if topic == 'GREETING' and not images:
+                history[-1]['content'] = (
+                    'Halo! Ada yang ingin ditanyakan tentang sampah atau limbah?'
+                )
+                yield history, 'Siap membantu.'
+                return
+            history[-1]['content'] = 'Sedang mencari referensi...'
+            yield history, 'Mempersiapkan pencarian...'
         engine, build_messages, generate_answer_stream = await asyncio.to_thread(_load_backend)
         context, metadata, completed = '', {}, False
         labels = {0: 'Referensi dipilih', 1: 'Pencarian selesai', 2: 'Referensi relevan disusun'}
@@ -141,8 +156,11 @@ async def bot_response(history, role, session_id):
                 memories = await asyncio.to_thread(memory.search_memory, vector, user_key)
         except Exception:
             logger.exception('Memori tidak tersedia')
+        history[-1]['content'] = 'Sedang menyiapkan jawaban...'
+        yield history, 'Menyusun konteks jawaban...'
         messages = await asyncio.to_thread(build_messages, query, context, past, memories, images)
         answer = ''
+        yield history, 'Menunggu model jawaban...'
         async for chunk in generate_answer_stream(messages):
             answer += chunk or ''
             history[-1]['content'] = re.sub(r'\[IMG_DISPLAY:.*?\]', '', answer).strip()
@@ -208,6 +226,6 @@ def build_demo():
 demo = build_demo()
 
 if __name__ == '__main__':
-    demo.launch(css=APP_CSS, theme=gr.themes.Soft(primary_hue='emerald'),
+    demo.launch(css=APP_CSS, theme=Soft(primary_hue='emerald'),
                 allowed_paths=[str(BASE_DIR / 'output_images')],
                 blocked_paths=[str(BASE_DIR / '.env'), str(BASE_DIR / '.git')], max_file_size='10mb', share=False)

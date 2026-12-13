@@ -4,6 +4,7 @@ data/
 __pycache__/
 *.py[cod]
 .venv/
+.runtime/
 qdrant_db/
 output_images/
 storage/*.index

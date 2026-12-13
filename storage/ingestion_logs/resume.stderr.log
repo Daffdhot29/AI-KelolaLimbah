@@ -1,0 +1,195 @@
+Could not reach the Hub ([WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions). Using cached commit hash for 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2594.11it/s]
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main/additional_chat_templates
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main/additional_chat_templates
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main/additional_chat_templates
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main/additional_chat_templates
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main/additional_chat_templates
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main/additional_chat_templates
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main
+Could not reach the Hub ([WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions). Using cached commit hash for 'sentence-transformers/clip-ViT-B-32'.
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_bert_config.json
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_bert_config.json
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_bert_config.json
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_bert_config.json
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_bert_config.json
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_bert_config.json
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_roberta_config.json
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_roberta_config.json
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_roberta_config.json
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_roberta_config.json
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_roberta_config.json
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_roberta_config.json
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_distilbert_config.json
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_distilbert_config.json
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_distilbert_config.json
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_distilbert_config.json
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_distilbert_config.json
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_distilbert_config.json
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_camembert_config.json
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_camembert_config.json
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_camembert_config.json
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_camembert_config.json
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_camembert_config.json
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_camembert_config.json
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_albert_config.json
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_albert_config.json
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_albert_config.json
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_albert_config.json
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_albert_config.json
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_albert_config.json
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlm-roberta_config.json
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlm-roberta_config.json
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlm-roberta_config.json
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlm-roberta_config.json
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlm-roberta_config.json
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlm-roberta_config.json
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlnet_config.json
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlnet_config.json
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlnet_config.json
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlnet_config.json
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlnet_config.json
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting HEAD https://huggingface.co/sentence-transformers/clip-ViT-B-32/resolve/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f/0_CLIPModel/sentence_xlnet_config.json
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   8%|8         | 33/398 [00:00<00:01, 283.24it/s]Loading weights:  16%|#5        | 62/398 [00:00<00:01, 227.77it/s]Loading weights:  22%|##1       | 86/398 [00:00<00:01, 194.42it/s]Loading weights:  27%|##6       | 106/398 [00:00<00:01, 154.34it/s]Loading weights:  31%|###       | 123/398 [00:00<00:02, 101.21it/s]Loading weights:  37%|###6      | 146/398 [00:01<00:02, 112.25it/s]Loading weights:  40%|####      | 160/398 [00:01<00:02, 114.27it/s]Loading weights:  43%|####3     | 173/398 [00:01<00:03, 61.90it/s] Loading weights:  96%|#########6| 383/398 [00:01<00:00, 320.61it/s]Loading weights: 100%|##########| 398/398 [00:01<00:00, 212.14it/s]
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main/additional_chat_templates
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main
+Retrying in 1s [Retry 1/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main
+Retrying in 2s [Retry 2/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main
+Retrying in 4s [Retry 3/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main
+Retrying in 8s [Retry 4/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main
+Retrying in 8s [Retry 5/5].
+'[WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/clip-ViT-B-32/tree/main
+Traceback (most recent call last):
+  File "C:\Users\WIN10\AppData\Local\Programs\Python\Python314\Lib\site-packages\portalocker\portalocker.py", line 677, in lock
+    msvcrt.locking(  # type: ignore[attr-defined]
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        fd,
+        ^^^
+        mode,
+        ^^^^^
+        self._msvcrt_lock_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+PermissionError: [Errno 13] Permission denied
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\WIN10\AppData\Local\Programs\Python\Python314\Lib\site-packages\qdrant_client\local\qdrant_local.py", line 178, in _load
+    portalocker.lock(
+    ~~~~~~~~~~~~~~~~^
+        self._flock_file,
+        ^^^^^^^^^^^^^^^^^
+        portalocker.LockFlags.EXCLUSIVE | portalocker.LockFlags.NON_BLOCKING,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\WIN10\AppData\Local\Programs\Python\Python314\Lib\site-packages\portalocker\portalocker.py", line 820, in lock
+    pair[0](file, flags)
+    ~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\WIN10\AppData\Local\Programs\Python\Python314\Lib\site-packages\portalocker\portalocker.py", line 684, in lock
+    raise exceptions.AlreadyLocked(
+    ...<3 lines>...
+    ) from exc_value
+portalocker.exceptions.AlreadyLocked: (1, '[Errno 13] Permission denied')
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\WIN10\Documents\myProject\AIKelolaLimbah\vectorstore\qdrant_vector.py", line 99, in <module>
+    client = QdrantClient(path=str(QDRANT_PATH))
+  File "C:\Users\WIN10\AppData\Local\Programs\Python\Python314\Lib\site-packages\qdrant_client\qdrant_client.py", line 130, in __init__
+    self._client = QdrantLocal(
+                   ~~~~~~~~~~~^
+        location=path,
+        ^^^^^^^^^^^^^^
+        force_disable_check_same_thread=force_disable_check_same_thread,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\WIN10\AppData\Local\Programs\Python\Python314\Lib\site-packages\qdrant_client\local\qdrant_local.py", line 91, in __init__
+    self._load()
+    ~~~~~~~~~~^^
+  File "C:\Users\WIN10\AppData\Local\Programs\Python\Python314\Lib\site-packages\qdrant_client\local\qdrant_local.py", line 183, in _load
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: Storage folder C:\Users\WIN10\Documents\myProject\AIKelolaLimbah\qdrant_db is already accessed by another instance of Qdrant client. If you require concurrent access, use Qdrant server instead.
